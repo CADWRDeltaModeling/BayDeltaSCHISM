@@ -6,7 +6,7 @@ def visit_list(
     var,
     start,
     end,
-    filename,
+    output,
     overwrite
 ):
     """Generate a file containing a list of SCHISM output files to be visualized on VisIt.
@@ -21,13 +21,13 @@ def visit_list(
         Starting index for the file list.
     end : int
         Ending index for the file list.
-    filename : str
+    output : str
         Filename for the list of SCHISM output files.
     """
 
-    # Check if the output file already exists
-    if os.path.exists(filename) and overwrite == False:
-        print(f"File already exists: {filename}. Use --overwrite to overwrite the file.")
+    # Check if the file list already exists
+    if os.path.exists(output) and overwrite == False:
+        print(f"File already exists: {output}. Use --overwrite to overwrite the file.")
         return
 
     # Make sure output_dir exists
@@ -51,11 +51,11 @@ def visit_list(
     except AssertionError:
         print(f"Invalid start and end indices: start ({start}) should be less than or equal to end ({end})")
 
-    # filename should have .visit extension
+    # Filename should have .visit extension
     try:
-        assert filename.endswith(".visit")
+        assert output.endswith(".visit")
     except AssertionError:
-        print(f"File being generated should have .visit extension: {filename}")
+        print(f"File being generated should have .visit extension: {output}")
 
     # Generate file list. Use absolute paths to avoid issues with VisIt not being able to find files.
     file_list = []
@@ -68,18 +68,18 @@ def visit_list(
             print(f"Warning: File does not exist and will be skipped: {file_path}")
 
     # Write to file
-    with open(filename, "w") as f:
+    with open(output, "w") as f:
         for file_path in file_list:
             f.write(f"{file_path}\n")
 
     if len(file_list) > 0:
-        print(f"File list generated: `{os.path.abspath(filename)}` with {len(file_list)} files:")
+        print(f"File list generated: `{os.path.abspath(output)}` with {len(file_list)} files:")
         for file_path in file_list:
             print(f"  {file_path}")
     else:
         print(f"No file list was generated.")
 
-@click.command(help="Generates a file list for visualizaing multiple, consecutive files in VisIt. \n Example: visit_list --output_dir . --var horizontalVelX --start 1 --end 10 --filename list_winter.visit")
+@click.command(help="Generates a file list for visualizaing multiple, consecutive files in VisIt. \n Example: visit_list --output_dir . --var horizontalVelX --start 1 --end 10 --output list_winter.visit")
 @click.option(
     "--output_dir",
     default=None,
@@ -111,7 +111,7 @@ def visit_list(
     help="Ending index for the file list.",
 )
 @click.option(
-    "--filename",
+    "--output",
     default=None,
     required=True,
     type=str,
@@ -123,7 +123,7 @@ def visit_list(
     is_flag=True,
     default=False,
     required=False,
-    help="Overwrite the output file if it already exists.",
+    help="Overwrite the file list if it already exists.",
 )
 
 @click.help_option("-h", "--help")
@@ -132,7 +132,7 @@ def visit_list_cli(
     var,
     start,
     end,
-    filename,
+    output,
     overwrite
 ):
     """
@@ -143,7 +143,7 @@ def visit_list_cli(
     var,
     start,
     end,
-    filename,
+    output,
     overwrite
 )
 
