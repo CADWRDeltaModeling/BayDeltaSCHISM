@@ -45,9 +45,11 @@ def nc_metadata(ncfile, attr_name, attr_value, write, read, overwrite):
             click.echo(value)
 
 
-@click.command(help="Insert and modify metadata of NetCDF files")
+@click.command(
+    help="Insert and modify metadata of NetCDF files. Example usage: nc_metadata --input test.nc --write --attr_name reference_time --attr_value 2026-09-01 --overwrite"
+)
 @click.option(
-    "--file",
+    "--input",
     "ncfile",
     required=True,
     type=click.Path(exists=True),
@@ -64,11 +66,6 @@ def nc_metadata(ncfile, attr_name, attr_value, write, read, overwrite):
     help="Read an attribute. Running the function with --read flag and no other option will print list of operable attributes.",
 )
 @click.option(
-    "--overwrite",
-    is_flag=True,
-    help="Enable overwriting when --write flag is used.",
-)
-@click.option(
     "--attr_name",
     required=False,
     help="Name of the NetCDF attribute.",
@@ -77,6 +74,11 @@ def nc_metadata(ncfile, attr_name, attr_value, write, read, overwrite):
     "--attr_value",
     required=False,
     help="Value of the NetCDF attribute (required for --write)",
+)
+@click.option(
+    "--overwrite",
+    is_flag=True,
+    help="Enable overwriting when --write flag is used.",
 )
 @click.help_option("-h", "--help")
 def nc_metadata_cli(ncfile, attr_name, attr_value, write, read, overwrite):
