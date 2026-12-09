@@ -14,9 +14,9 @@ from datetime import datetime
 def test_sflux_dimensions(sim_dir, sflux_dirname="sflux"):
     """Reads all netcdf files in sflux folder and checks that nx_grid and ny_grid dimensions are consistent
     
-       Loops over all netcdf files matching pattern sflux_***_1.dddd.nc where:
+       Loops over all netcdf files matching pattern sflux_***_1.N.nc where:
        - *** is one of ["air", "prc", "rad"]
-       - dddd is a 4-digit number representing number of days
+       - N is the stack number, unpadded (1, 2, ...) or zero-padded (0001, ...)
     
     Verifies that nx_grid and ny_grid dimensions are the same across all files of the same parameter type (air, prc, rad).
 
@@ -26,8 +26,7 @@ def test_sflux_dimensions(sim_dir, sflux_dirname="sflux"):
     # Check if sflux directory exists
     assert os.path.isdir(sflux_dir), f"sflux directory not found at {sflux_dir}"
     
-    # Pattern for sflux_***_1.dddd.nc files
-    pattern = r'sflux_([a-z]+)_1\.(\d{4})\.nc'
+    pattern = r'sflux_([a-z]+)_1\.(\d+)\.nc'
     
     # Get all netcdf files in sflux folder
     nc_files = glob.glob(os.path.join(sflux_dir, "*.nc"))
@@ -95,19 +94,18 @@ def test_sflux_dimensions(sim_dir, sflux_dirname="sflux"):
 def test_sflux_base_date_consistency(sflux_dir):
     """Check that base_date of time variable in sflux files matches the days offset in filename
     
-    Loops over all netcdf files matching pattern sflux_***_1.dddd.nc where:
+    Loops over all netcdf files matching pattern sflux_***_1.N.nc where:
     - *** is one of ["air", "prc", "rad"]
-    - dddd is a 4-digit number representing number of days
+    - N is the stack number, unpadded (1, 2, ...) or zero-padded (0001, ...)
     
-    Verifies that the days between each file's base_date and the first base_date (from sflux_*_1.0000.nc)
-    matches the dddd value in the filename.
+    Verifies that the days between each file's base_date and the base_date of the first stack
+    (lowest N, normally 1) equals the difference in stack numbers.
     """
     
     # Check if sflux directory exists
     assert os.path.isdir(sflux_dir), f"sflux directory not found at {sflux_dir}"
     
-    # Pattern for sflux_***_1.dddd.nc files
-    pattern = r'sflux_([a-z]+)_1\.(\d{4})\.nc'
+    pattern = r'sflux_([a-z]+)_1\.(\d+)\.nc'
     
     # Get all matching netcdf files
     nc_files = glob.glob(os.path.join(sflux_dir, "sflux_*_1.*.nc"))
@@ -119,15 +117,23 @@ def test_sflux_base_date_consistency(sflux_dir):
         match = re.match(pattern, basename)
         if match:
             param_type = match.group(1)
-            day_offset = int(match.group(2))
+            stack = int(match.group(2))
             if param_type in ["air", "prc", "rad"]:
-                matching_files.append((nc_file, param_type, day_offset))
+                matching_files.append((nc_file, param_type, stack))
     
-    assert len(matching_files) > 0, f"No matching sflux_***_1.dddd.nc files found in {sflux_dir}"
+    assert len(matching_files) > 0, f"No matching sflux_***_1.N.nc files found in {sflux_dir}"
     
     print(f"Found {len(matching_files)} matching sflux files")
     
-    # Find reference file (0000.nc) for each parameter type
+    first_stack = {}
+    for _, param_type, stack in matching_files:
+        first_stack[param_type] = min(stack, first_stack.get(param_type, stack))
+    matching_files = [
+        (nc_file, param_type, stack - first_stack[param_type])
+        for nc_file, param_type, stack in matching_files
+    ]
+    
+    # Find reference file (first stack) for each parameter type
     reference_dates = {}
     
     for nc_file, param_type, day_offset in matching_files:
