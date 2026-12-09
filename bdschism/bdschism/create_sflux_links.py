@@ -51,7 +51,8 @@ os_name = platform.system().lower()
     - Source data directories
     - Relative paths with date formatting
     - Use dates for transitioning between data sources
-    Linked files are named with pattern: sflux_{parameter}_{index}.{counter:04d}.nc
+    Linked files are named with pattern: sflux_{parameter}_1.{counter}.nc, or
+    sflux_{parameter}_1.{counter:04d}.nc with --pad
     Examples
     --------
     >>> make_links --config sflux.yaml --dest ./sflux --sdate 2020-1-1 --edate 2022-2-2
@@ -112,8 +113,9 @@ os_name = platform.system().lower()
 
 @click.option(
     "--pad/--nopad",
-    default=True,
-    help="Zero-pad file counter to 4 digits, e.g. sflux_air_1.0001.nc (default: --pad). Use --nopad for unpadded, e.g. sflux_air_1.1.nc.",
+    default=False,
+    help="Zero-pad the file counter to 4 digits, e.g. sflux_air_1.0001.nc, for older SCHISM builds. "
+    "Default (--nopad) writes unpadded names, e.g. sflux_air_1.1.nc, as current SCHISM expects.",
 )
 
 def create_sflux_links(sdate, edate, config, dest, logdir, debug, pad):
@@ -133,6 +135,9 @@ def create_sflux_links(sdate, edate, config, dest, logdir, debug, pad):
         Directory for log files.
     debug : bool
         Enable debug logging.
+    pad : bool
+        If True, zero-pad the file counter to 4 digits (sflux_air_1.0001.nc) for older SCHISM
+        builds. If False (default), write unpadded names (sflux_air_1.1.nc).
     Raises
     ------
     FileNotFoundError
@@ -225,9 +230,9 @@ def create_sflux_links(sdate, edate, config, dest, logdir, debug, pad):
     if link_style is None:
         logger.info("No link style specified in bds_config.yaml, using symlink as default")
     else:
-        op_id = link_style[os_name]
+        op_id = {key.lower(): value for key, value in link_style.items()}[os_name]
         op = op_dic[op_id]
-        logger.info("Using %s as link style on %s system", link_style[os_name], os_name)
+        logger.info("Using %s as link style on %s system", op_id, os_name)
     logger.info("Starting link creation for destination: %s", link_dir)
     while (current <= end):
         logger.debug("Processing date: %s", current.strftime("%Y-%m-%d"))

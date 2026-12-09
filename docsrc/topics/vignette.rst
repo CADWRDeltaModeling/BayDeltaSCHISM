@@ -213,18 +213,12 @@ Barotropic Simulation
 
 Before running the baroclinic model, it's helpful to run a barotropic simulation first. This stabilizes the ocean boundary as detailed in `the Ocean Boundary Stabilization section <barotropic>`_. The barotropic simulation is also a good way to check that your inputs are working correctly and to troubleshoot any issues before running the more expensive baroclinic simulation.
 
-#. Make symbolic links for sflux files
+#. Make symbolic links for sflux files (see :doc:`atmospheric`)
 
    	* mkdir sflux
-		* cd sflux
-		* python ../make_links_full.py
-		* cd ..
+		* create_sflux_links --config sflux_links_config.yaml --dest ./sflux --sdate 2009-01-01 --edate 2009-12-31
 
-Then you'll need a sflux_inputs.txt file within the sflux folder
-
-.. warning::
-
-   The sflux_inputs.txt file does not exist somewhere publicly available yet 
+Then you'll need a sflux_inputs.txt file within the sflux folder. A boilerplate copy is in ``templates/bay_delta/sflux_inputs.txt``.
 
 #. Create elev2d.th.nc file. Run in conda environment with dms_datastore and schimpy installed:
 

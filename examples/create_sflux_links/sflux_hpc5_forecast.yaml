@@ -1,0 +1,52 @@
+# Example of a run that continues from archived HRRR into a forecast.
+# The directory and layout may vary, but this is how the Delta Modeling Section lays it out on
+# its high performance computing clusters
+#
+# Stack numbering: create_sflux_links writes unpadded names (sflux_air_1.1.nc), which is what
+# current SCHISM expects. Use the --pad flag only for older SCHISM builds that expect
+# four-digit names (sflux_air_1.0001.nc).
+#
+# How the transition works: for each day, the entry with the latest use_after on or before that
+# day is linked. Archived HRRR is used up to the forecast use_after date and the forecast after it.
+#
+# The forecast must be full: the forecast location has to supply air, rad and prc files for every
+# day from its use_after date through the end of the run plus one day. HRRR or another main
+# product may not cover that period, so nothing after the transition can come from the archive.
+#
+# This single-source setup only works when the forecast files have the same grid size
+# (nx_grid, ny_grid) as the archived product. SCHISM checks every file linked as source 1 and
+# stops if any grid size differs. If the grids differ, a two-source setup (sflux_*_2) is needed
+# instead, and create_sflux_links does not create those links.
+
+env:
+    sflux_root: /scratch/nasbdo/modeling_data/atmospheric
+    sflux_forecast: ../sflux_forecast                                     # actual forecast name and location needed here
+
+sflux_specification:
+   air:
+       - label: HRRR
+         directory: "${sflux_root}/atmospheric_hrrr"
+         rel_path: "{year:4d}/hrrr_{year:4d}{month:02d}{day:02d}00.nc"
+         use_after: 2020-01-01
+       - label: forecast
+         directory: "${sflux_forecast}"
+         rel_path: "forecast_{year:4d}{month:02d}{day:02d}.nc"             # placeholder, use the forecast file names
+         use_after: 2026-12-01                                            # first day taken from the forecast
+   rad:
+       - label: HRRR
+         directory: "${sflux_root}/atmospheric_hrrr"
+         rel_path: "{year:4d}/hrrr_{year:4d}{month:02d}{day:02d}00.nc"
+         use_after: 2020-01-01
+       - label: forecast
+         directory: "${sflux_forecast}"
+         rel_path: "forecast_{year:4d}{month:02d}{day:02d}.nc"             # placeholder, use the forecast file names
+         use_after: 2026-12-01
+   prc:
+       - label: HRRR
+         directory: "${sflux_root}/atmospheric_hrrr"
+         rel_path: "{year:4d}/hrrr_{year:4d}{month:02d}{day:02d}00.nc"
+         use_after: 2020-01-01
+       - label: forecast
+         directory: "${sflux_forecast}"
+         rel_path: "forecast_{year:4d}{month:02d}{day:02d}.nc"             # placeholder, use the forecast file names
+         use_after: 2026-12-01

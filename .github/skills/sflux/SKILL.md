@@ -85,7 +85,7 @@ Products in the standard config:
 | HRRR (`hrrr_YYYYMMDD00.nc`) | 2020 → | air, rad, prc | One file holds all variables; the same file is linked as air, rad and prc |
 
 DMS/NARR and HRRR have **different nx/ny**, so a single run cannot cross between them within
-one stack. The template config `templates/bay_delta/sflux_links_config.yaml` sets `use_after`
+one stack. The example config `examples/create_sflux_links/sflux_hpc5.yaml` sets `use_after`
 dates so that a 2010s run stays wholly on DMS/NARR; a 2020s run should move the HRRR `use_after`
 dates so it is wholly on HRRR. That config works on either side of 2020; a run that straddles the
 transition must be **split into two runs** (stop and hotstart) with links rebuilt for each piece.
@@ -98,7 +98,7 @@ Utility: `bdschism/bdschism/create_sflux_links.py`, CLI `create_sflux_links` (al
 ```bash
 mkdir sflux        # prepare_schism normally creates it and copies sflux_inputs.txt
 create_sflux_links --config /path/to/sflux_links_config.yaml --dest ./sflux \
-    --sdate 2016-04-27 --edate 2016-09-02 --nopad
+    --sdate 2016-04-27 --edate 2016-09-02
 ```
 
 Arguments:
@@ -146,8 +146,9 @@ Behavior worth knowing:
 
 SCHISM builds the file name as `sflux/<name>.<N>.nc`. Since SCHISM commit `be0fcd27`
 (2025-04-29) `N` is **unpadded** (`sflux_air_1.1.nc`); older builds expected four digits
-(`sflux_air_1.0001.nc`). `create_sflux_links` defaults to `--pad`. With a current SCHISM use
-`--nopad`; the symptom of a mismatch is `missing dataset: sflux/sflux_air_1.1.nc` (or the 0001
+(`sflux_air_1.0001.nc`). `create_sflux_links` defaults to unpadded (`--nopad`); `--pad` is for
+older builds. Padding is a CLI flag only, not a yaml key; the example yamls carry a comment about
+it. The symptom of a mismatch is `missing dataset: sflux/sflux_air_1.1.nc` (or the 0001
 form) at startup. Ask which SCHISM build the user runs if it is not evident.
 
 ## Ordering: the nx/ny rule
@@ -167,8 +168,9 @@ SCHISM discovers a stack by probing `.1`, `.2`, ... until the first missing numb
   stack that stopped at a gap). Convert the Julian days in the message to dates to see which.
 
 The pre-run check `test_suite/test_sflux.py` (`pytest <BayDeltaSCHISM>/test_suite --sim_dir=.`,
-marker `prerun`) tests nx/ny consistency per file type and base_date vs stack number. Recommend
-it before launching. Its file pattern currently expects four-digit (padded) stack numbers.
+marker `prerun`) tests nx/ny consistency per stack (type and source) and base_date vs stack
+number (stack 1 is the reference). It accepts padded or unpadded numbers and checks source 2
+only if present. Recommend it before launching.
 
 ## Forecasts, transitions and two sources
 
@@ -183,7 +185,9 @@ Deciding a forecast or product transition:
 
 1. **Same nx/ny for the main (early) product and the forecast/later product** — keep one
    source: point the links for later days at the forecast files (in the config, a second entry
-   with `use_after` at the transition). Nothing else is needed.
+   with `use_after` at the transition). See `examples/create_sflux_links/sflux_hpc5_forecast.yaml`.
+   The forecast must be **full**: air, rad and prc for every day from its `use_after` through
+   the run end plus one day, because HRRR or another main product may not cover that period.
 2. **Different nx/ny** — two sources are required:
    - source 1 = the product that is *available over the whole run*, even if less preferred —
      typically the forecast product, extended/extrapolated back over the hindcast period;

@@ -12,7 +12,7 @@ SCHISM docs and this map, and say the reference is unverified.
 | Symbol / line (~) | Role |
 |---|---|
 | `op_dic`, `os_name` (~16–17) | Link operations (`symlink`, `copy`) selected by platform |
-| `--pad/--nopad` option (~114) | Four-digit vs unpadded stack numbers |
+| `--pad/--nopad` option (~114) | Four-digit vs unpadded stack numbers; default unpadded |
 | `create_sflux_links` (~119) | CLI entry point and worker |
 | config resolution (~160–185) | `--config`, else `sflux_config` from bdschism settings |
 | date defaults (~190–205) | `run_start_date` / `run_end_date` from settings when `--sdate`/`--edate` omitted |
@@ -33,8 +33,9 @@ Registered as `create_sflux_links` in `bdschism/pyproject.toml` (~115) and in
 
 | Path | Role |
 |---|---|
-| `templates/bay_delta/sflux_links_config.yaml` | Standard DMS/NARR → HRRR config; `use_after` set so a 2010s run stays on DMS/NARR |
-| `examples/create_sflux_links/sflux_hpc5.yaml` | Variant with NARR air and an earlier HRRR switch |
+| `templates/bay_delta/sflux_links_config.yaml` | NARR air/rad/prc → HRRR at 2020-01-01 |
+| `examples/create_sflux_links/sflux_hpc5.yaml` | DMS air + NARR rad/prc → HRRR at 2021-01-01; comments explain `use_after` set so a 2010s run stays on DMS/NARR, and NARR is not recommended for wind |
+| `examples/create_sflux_links/sflux_hpc5_forecast.yaml` | HRRR archive into a same-grid forecast; `env: sflux_forecast` placeholder for the forecast location |
 | `templates/bay_delta/sflux_inputs.txt` | Boilerplate namelist: weights, `*_max_window_hours`, `fail_if_missing`, variable names |
 | `templates/bay_delta/main_bay_delta.yaml` (`copy_resources`) | Copies `sflux_inputs.txt` into the study |
 | `templates/bay_delta/param.nml.clinic` | `nws = 2`, `ihconsv = 1`, `isconsv = 1`, `utc_start = 8` |
@@ -44,8 +45,8 @@ Registered as `create_sflux_links` in `bdschism/pyproject.toml` (~115) and in
 
 | Path | Covers |
 |---|---|
-| `test_suite/test_sflux.py::test_sflux_dimensions` | nx/ny consistent within each file type (pattern `sflux_xxx_1.dddd.nc`) |
-| `test_suite/test_sflux.py::test_sflux_base_date_consistency` | `base_date` offset matches stack number |
+| `test_suite/test_sflux.py::test_sflux_dimensions` | nx/ny consistent within each stack (type and source); padded or unpadded numbers; source 2 optional |
+| `test_suite/test_sflux.py::test_sflux_base_date_consistency` | Stack starts at 1; `base_date` of stack n is n − 1 days after stack 1 |
 | `test_suite/conftest.py` | `--sim_dir`, `--sflux_dir` options |
 | `test_suite/readme.md` | `pytest <BayDeltaSCHISM>/test_suite --sim_dir=.` |
 
@@ -53,7 +54,7 @@ Registered as `create_sflux_links` in `bdschism/pyproject.toml` (~115) and in
 
 | Path | Content |
 |---|---|
-| `docsrc/topics/atmospheric.rst` | Data sources and CNRA portal link (still names the older `make_links_full.py`) |
+| `docsrc/topics/atmospheric.rst` | Data sources, CNRA portal link, using `create_sflux_links` |
 | `docsrc/topics/files_and_directories.rst` | `sflux/` layout, example link listing, units table |
 | `docsrc/tables/schism_error_solutions.csv` | Known sflux aborts: missing `sflux_inputs.txt`, `no appropriate time exists` |
 | SCHISM manual | https://schism-dev.github.io/schism/stable/input-output/sflux.html |

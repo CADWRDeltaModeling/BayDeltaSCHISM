@@ -58,10 +58,12 @@ The atmostpheric input directory is called `sflux`. It is a bit distinctive:
 
   * It is the only place we put :ref:`symbolic links <symlink>` to resources outside the immediate study directory
   * We share a common database across simulations from a similar era. These are on all our cluster file systems and we distribute on CNRA open data portal. Note that these often point to the original source as in the :ref:`example <examplesfluxdir>` below.
-  * During the copying-over phase this directory initially only has two files:
+  * During the copying-over phase this directory initially only has one file:
   
-    * sflux_inputs.txt which is boilerplate that never changes and 
-  * make_links_full.py which contains links that are adjusted to populate all the symbolic links. 
+    * sflux_inputs.txt which is boilerplate that never changes.
+
+  * The links themselves are created with the ``create_sflux_links`` command, which reads a yaml file describing where the
+    atmospheric files are (see :doc:`atmospheric`).
 
 
 So in the preprocessor you would have this::
@@ -69,27 +71,25 @@ So in the preprocessor you would have this::
   copy_resources:
   ...
   sflux/sflux_inputs.txt   # the boilerplate file
-  sflux/make_links_full.py # adjusted to point to the atmospheric files
 
 
 .. _examplesfluxdir:
 
-Once you go to the study and run make_links_ful.py, the contents should look like this::
+Once you go to the study and run ``create_sflux_links``, the contents should look like this::
 
   /sflux
-  ├── make_links_full.py
-  ├── sflux_air_1.0001.nc -> ../../../data/atmos/baydelta_sflux_v20220916/baydelta_schism_air_20160427.nc
-  ├── sflux_air_1.0002.nc -> ../../../data/atmos/baydelta_sflux_v20220916/baydelta_schism_air_20160428.nc
-  ├── sflux_air_1.0003.nc -> ../../../data/atmos/baydelta_sflux_v20220916/baydelta_schism_air_20160429.nc
+  ├── sflux_air_1.1.nc -> ../../../data/atmos/baydelta_sflux_v20220916/baydelta_schism_air_20160427.nc
+  ├── sflux_air_1.2.nc -> ../../../data/atmos/baydelta_sflux_v20220916/baydelta_schism_air_20160428.nc
+  ├── sflux_air_1.3.nc -> ../../../data/atmos/baydelta_sflux_v20220916/baydelta_schism_air_20160429.nc
   ├── ...
   ├── sflux_inputs.txt
-  ├── sflux_rad_1.0001.nc -> ../../../data/atmos/NARR/2016_04/narr_prc.2016_04_27.nc
-  ├── sflux_rad_1.0002.nc -> ../../../data/atmos/NARR/2016_04/narr_prc.2016_04_28.nc
-  ├── sflux_rad_1.0003.nc -> ../../../data/atmos/NARR/2016_04/narr_prc.2016_04_29.nc
+  ├── sflux_prc_1.1.nc -> ../../../data/atmos/NARR/2016_04/narr_prc.2016_04_27.nc
+  ├── sflux_prc_1.2.nc -> ../../../data/atmos/NARR/2016_04/narr_prc.2016_04_28.nc
+  ├── sflux_prc_1.3.nc -> ../../../data/atmos/NARR/2016_04/narr_prc.2016_04_29.nc
   ...
-  ├── sflux_rad_1.0001.nc -> ../../../data/atmos/NARR/2016_04/narr_rad.2016_04_27.nc
-  ├── sflux_rad_1.0002.nc -> ../../../data/atmos/NARR/2016_04/narr_rad.2016_04_28.nc
-  ├── sflux_rad_1.0003.nc -> ../../../data/atmos/NARR/2016_04/narr_rad.2016_04_29.nc
+  ├── sflux_rad_1.1.nc -> ../../../data/atmos/NARR/2016_04/narr_rad.2016_04_27.nc
+  ├── sflux_rad_1.2.nc -> ../../../data/atmos/NARR/2016_04/narr_rad.2016_04_28.nc
+  ├── sflux_rad_1.3.nc -> ../../../data/atmos/NARR/2016_04/narr_rad.2016_04_29.nc
   ├── ...
 
 .. _study_layout:

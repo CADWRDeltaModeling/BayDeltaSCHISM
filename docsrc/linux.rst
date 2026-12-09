@@ -104,7 +104,7 @@ link that points to the file:
 
 The `-s` just means symbolic. The next argument is the file/path and the last is the link name. Inside simulation directories we
 recommend very simple, local links. Don't try to economize -- it turns into a mess. The one exception is the `sflux` directory.
-This directory is for atmospheric inputs, and we almost always use a script (called `make_links_full.py`) to make symbolic links
+This directory is for atmospheric inputs, and we use the ``create_sflux_links`` command to make symbolic links
 with the required name pointing to resources that are shared and that identify their source.
 
 

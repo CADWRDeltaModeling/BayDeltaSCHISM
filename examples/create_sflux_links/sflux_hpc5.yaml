@@ -1,12 +1,29 @@
 # The directory and layout may vary, but this is how the Delta Modeling Section lays it out on
 # its high performance computing clusters
-
-# In general we do not suggest  you ever use NARR for wind and you have to start and stop SCHISM if you 
-# switch.  
-# The setup below works for studies centered in the 2010s, with the "use_after" set so that HRRR
-# is pushed out of the simulation window so we have one source of data.
-# If you want to do a run that is more focused on the 2020s (say 2019-2023) you would probably change 
-# those "use_after" dates so that HRRR is the sole source of input.
+#
+# Stack numbering: create_sflux_links writes unpadded names (sflux_air_1.1.nc), which is what
+# current SCHISM expects. Use the --pad flag only for older SCHISM builds that expect
+# four-digit names (sflux_air_1.0001.nc).
+#
+# Air uses the DMS product and rad/prc use NARR before the HRRR era, then HRRR for all three.
+# Do not use NARR for wind.
+#
+# The change to HRRR is NOT a smooth transition. The DMS/NARR files and the HRRR files have
+# different grid dimensions (nx_grid, ny_grid). SCHISM stops with "nx and/or ny mismatch" if any
+# file linked as sflux_*_1 differs from the first one, even a file outside the run period.
+# Each run must therefore stay on one product:
+#   - If feasible, move the HRRR use_after dates so the whole run is on one side of the change.
+#   - Otherwise stop the run at the change, adjust use_after, rebuild the links and restart
+#     from a hotstart.
+#   - The only other option is a two-source setup: HRRR extended backwards over the whole run as
+#     source 1 (the encompassing grid) and DMS/NARR as source 2. create_sflux_links does not
+#     create source 2 links.
+# See the SCHISM sflux documentation
+# (https://schism-dev.github.io/schism/stable/input-output/sflux.html) and the "Atmospheric setup"
+# page of the BayDeltaSCHISM user guide (docsrc/topics/atmospheric.rst).
+#
+# The dates below suit studies centered in the 2010s: use_after pushes HRRR out of the run period.
+# For a run focused on the 2020s (say 2019-2023) move the use_after dates so HRRR is the only source.
 
 env:
     sflux_root: /scratch/nasbdo/modeling_data/atmospheric
@@ -28,7 +45,7 @@ sflux_specification:
          use_after: 2009-01-01   
        - label: HRRR
          directory: "${sflux_root}/atmospheric_hrrr"
-         rel_path: "{year:4d}/hrrr_{year:4d}{month:02d}{day:02d}00.nc"         # Not real, change to the actual NARR pattern
+         rel_path: "{year:4d}/hrrr_{year:4d}{month:02d}{day:02d}00.nc"
          use_after: 2021-01-01   
    prc:
        - label: NARR
@@ -37,5 +54,5 @@ sflux_specification:
          use_after: 2009-01-01     
        - label: HRRR
          directory: "${sflux_root}/atmospheric_hrrr"
-         rel_path: "{year:4d}/hrrr_{year:4d}{month:02d}{day:02d}00.nc"        # Not real. Change to the actual NARR pattern
+         rel_path: "{year:4d}/hrrr_{year:4d}{month:02d}{day:02d}00.nc"
          use_after: 2021-01-01         
